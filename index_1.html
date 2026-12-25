@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!--
+  Based on a project under the MIT License. Copyright (c) 2024 Rainold
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>I'm Sorry</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #ffd0e5 0%, #ffe8f2 36%, #ffffff 100%) fixed;
+    }
+    h2 { color: #bd1e59; font-size: 2.25rem; font-style: italic; margin: 16px 0; }
+    #responseButtons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      align-items: center;
+      padding-top: 20px;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 500;
+      min-width: 80px;
+      min-height: 48px;
+      max-width: 100%;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+    #okayButton { background: #22c55e; animation: bounce 2s ease infinite; }
+    #noButton { background: #ef4444; }
+    #noButton:hover { background: #b91c1c; }
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-20px); }
+      60% { transform: translateY(-10px); }
+    }
+    #gifImage, #heart { display: none; margin: 20px auto 0; max-width: 100%; height: auto; }
+    #heart { font-size: 8rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h2 id="question">I'm sorry, forgive me :(</h2>
+    <div id="responseButtons">
+      <button id="okayButton" type="button">Okay</button>
+      <button id="noButton" type="button">No</button>
+    </div>
+    <p style="margin-top:24px;color:#9d5c74;font-size:0.85rem">I'll be told when you open this and which button you tap.</p>
+    <img id="gifImage" src="https://gifdb.com/images/high/cute-love-bear-roses-ou7zho5oosxnpo6k.gif" alt="Cute love bear with roses">
+    <div id="heart">&#128150;</div>
+  </main>
+
+  <!-- Confetti is optional: the buttons still work if this does not load -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    const okayButton = document.getElementById('okayButton');
+    const noButton = document.getElementById('noButton');
+    const question = document.getElementById('question');
+    const responseButtons = document.getElementById('responseButtons');
+    const gifImage = document.getElementById('gifImage');
+    const heart = document.getElementById('heart');
+
+    const noTexts = [
+      "No", "Are you sure?", "I know I hurt you", "I'm truly sorry",
+      "I should have been kinder", "I miss talking to you", "You matter so much to me",
+      "I miss your smile", "I keep thinking about it", "It was my mistake",
+      "Can we talk, please?", "I'll listen this time", "Our memories mean a lot",
+      "I don't want to lose us", "Let me make it right", "Enakku nee mukkiyam",
+      "Take your time, I understand", "No :("
+    ];
+
+    let count = 0;
+
+    // Your private notification channel (ntfy.sh). Keep this name to yourself.
+    const TOPIC = 'sorry-899fa4ba91ac772a';
+
+    function notify(text) {
+      fetch('https://ntfy.sh/' + TOPIC, { method: 'POST', body: text, keepalive: true })
+        .catch(() => {});  // the page keeps working if this fails
+    }
+
+    notify('The page was opened');
+
+    // Each "No" makes the "Okay" button bigger
+    noButton.addEventListener('click', () => {
+      if (count >= noTexts.length - 1) return;
+      count++;
+      noButton.textContent = noTexts[count];
+      if (count === 1) notify('They tapped NO');
+      if (count === noTexts.length - 1) notify('They tapped NO all the way to the end');
+      okayButton.style.minHeight = (48 + count * 15) + 'px';
+      okayButton.style.minWidth = 'min(' + (80 + count * 15) + 'px, 100%)';
+      okayButton.style.fontSize = 'min(' + (24 + count * 5) + 'px, 22vw)';
+    });
+
+    okayButton.addEventListener('click', () => {
+      question.textContent = "ok Yayyy!! :3";
+      notify('They tapped OKAY! (No taps before that: ' + count + ')');
+      responseButtons.style.display = 'none';
+      gifImage.style.display = 'block';
+      if (window.confetti) confetti({ particleCount: 180, spread: 90, origin: { y: 0.6 } });
+    });
+
+    // If the GIF cannot load, show a big heart instead
+    function showHeart() {
+      gifImage.remove();
+      if (responseButtons.style.display === 'none') heart.style.display = 'block';
+    }
+    gifImage.addEventListener('error', showHeart);
+    okayButton.addEventListener('click', () => {
+      if (!gifImage.isConnected) heart.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
